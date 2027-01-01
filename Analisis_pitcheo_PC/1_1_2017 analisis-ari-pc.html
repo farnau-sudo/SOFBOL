@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contador de Ari · Análisis (PC)</title>
+<style>
+:root{--g:#173c2d;--g2:#2f6f4e;--lime:#d8f36a;--bg:#f2f5ef;--ink:#10231a;--mut:#667a6e;--line:#dbe3d7;--red:#b91c1c;--blue:#0369a1;--sky:#38bdf8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--g);color:#fff;padding:16px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:21px;letter-spacing:.2px}
+header small{display:block;color:#cfe3d6}
+.sp{flex:1}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 15px;cursor:pointer;background:var(--lime);color:var(--g);display:inline-block}
+button.s,.btn.s{background:#fff;color:var(--g);border:1px solid var(--line)}
+header button.s,header .btn.s{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.empty{min-height:70vh;display:grid;place-items:center;padding:24px}
+.empty .box{max-width:560px;text-align:center;border:3px dashed var(--g2);border-radius:20px;padding:44px 30px;background:#fff}
+.empty.drag .box{background:#e9f6c6}
+.empty h2{margin:0 0 8px;font-size:24px;color:var(--g)}
+main{max-width:1240px;margin:0 auto;padding:18px 22px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:17px;color:var(--g)}
+.filters{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.filters label{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;color:var(--mut);gap:3px}
+select,input[type=date]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:150px}
+.tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{background:#fff;color:var(--g);border:1px solid var(--line)}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.pn{display:none}.pn.on{display:block}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:10px 0 4px}
+.k{background:var(--bg);border-radius:12px;padding:12px 14px}
+.k b{display:block;font-size:26px;line-height:1.15;color:var(--g)}
+.k span{font-weight:700;font-size:13px}
+.k small{display:block;color:var(--mut);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:16px}
+.ch{width:100%;height:auto;display:block}
+.mut{color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--g);color:#fff;text-align:left;padding:8px 10px;position:sticky;top:0}
+td{padding:7px 10px;border-bottom:1px solid var(--line)}
+tr:nth-child(even) td{background:#f8faf6}
+.r{text-align:right}
+tbody tr[data-id]{cursor:pointer}tbody tr[data-id]:hover td{background:#eaf4cf}
+.sc{max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.seq{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
+.seq i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}
+.tag.p{background:#fef3c7;color:#92400e}.tag.u{background:#e5e7eb;color:#374151}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media print{header .btn,header button,.filters,.tabs{display:none}.pn{display:block!important;break-inside:avoid}body{background:#fff}}
+.ringrow{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;margin:6px 0 10px}
+.ringrow figure{margin:0;text-align:center;font-weight:700;color:var(--g)}
+.hm{width:100%;height:auto}
+.rpb{background:var(--bg);border-radius:12px;padding:14px;margin-top:12px}
+.rps{display:flex;gap:26px;flex-wrap:wrap}.rps small{display:block;color:var(--mut);font-weight:700}.rps b{font-size:28px;color:var(--g)}
+.rpt{margin:10px 0 4px;font-weight:800;min-height:26px;font-size:18px}
+.seq i.now{width:20px;height:20px;margin:-3px;box-shadow:0 0 0 3px var(--lime)}
+.cardbox{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.cardbox svg{max-width:640px;width:100%;height:auto;border-radius:26px;box-shadow:0 10px 30px #0003}
+body.big{font-size:19px}body.big .filters,body.big .tabs,body.big header .btn,body.big #pr,body.big #clr{display:none}
+body.big .kp{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}body.big .k b{font-size:36px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+dialog{border:0;border-radius:16px;padding:20px;max-width:780px;width:94%;color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlf label{display:flex;flex-direction:column;font-weight:700;font-size:13px;gap:3px;color:var(--mut)}.dlf input,.dlf textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.dlf h4{margin:14px 0 6px;color:var(--g)}.dlf .filters{gap:10px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0;font-size:13px;color:var(--ink)}.lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.fl{display:flex;flex-direction:column;font-weight:700;font-size:13px;gap:3px;color:var(--mut)}.fl textarea,.fl input{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.seq u.ib{background:var(--g);color:#fff;border-radius:99px;padding:0 9px;font:700 12px/20px system-ui;text-decoration:none;margin:0 6px 0 8px}
+.seq s.bs{display:inline-block;width:2px;height:20px;background:#8fa196;margin:0 6px;border-radius:2px}
+.seq i.kk{width:20px;height:20px;color:#fff;font:800 11px/16px system-ui;text-align:center;border:2px solid #fde047;box-sizing:border-box}
+body.big #xj{display:none}
+#rep{display:none}
+@media print{body>*{display:none!important}body>#rep{display:block!important;padding:0}#rep h1{margin:0;color:var(--g)}#rep .blk{break-inside:avoid;margin:14px 0}#rep .sc{max-height:none;overflow:visible}#rep th{position:static;-webkit-print-color-adjust:exact;print-color-adjust:exact}#rep svg{max-width:100%}}
+.kp .k:nth-child(6n+1){--c:#3b82f6}.kp .k:nth-child(6n+2){--c:#f59e0b}.kp .k:nth-child(6n+3){--c:#fbbf24}.kp .k:nth-child(6n+4){--c:#f87171}.kp .k:nth-child(6n+5){--c:#c084fc}.kp .k:nth-child(6n+6){--c:#34d399}
+[data-th=dark]{--bg:#0d1017;--ink:#e6eaf2;--mut:#9aa6b8;--line:#262c3a;--g:#cfe3d6;--g2:#5fbf8a}
+[data-th=dark] header{background:#131825;border-bottom:1px solid var(--line)}
+[data-th=dark] header small{color:#9aa6b8}
+[data-th=dark] button,[data-th=dark] .btn{color:#10231a}
+[data-th=dark] button.s,[data-th=dark] .btn.s,[data-th=dark] header button.s,[data-th=dark] header .btn.s{background:#1a2030;color:var(--ink);border-color:var(--line)}
+[data-th=dark] .card,[data-th=dark] .empty .box,[data-th=dark] dialog{background:#161b27;border-color:var(--line);color:var(--ink)}
+[data-th=dark] .empty.drag .box{background:#1c2b22}
+[data-th=dark] .card h3,[data-th=dark] .empty h2{color:var(--ink)}
+[data-th=dark] select,[data-th=dark] input,[data-th=dark] textarea{background:#0f1320;color:var(--ink);border-color:var(--line)}
+[data-th=dark] th{background:#1d2740;color:#cbd5e1}
+[data-th=dark] td{border-color:var(--line)}
+[data-th=dark] tr:nth-child(even) td{background:#121724}
+[data-th=dark] tbody tr[data-id]:hover td{background:#1c2a38}
+[data-th=dark] .tabs button{background:#1a2030;color:#cbd5e1;border-color:var(--line)}
+[data-th=dark] .tabs button.on{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 0 14px #2563eb66}
+[data-th=dark] .k{background:linear-gradient(135deg,#1c2436,#151a27);border-left:5px solid var(--c,#3b82f6)}
+[data-th=dark] .k b{color:var(--c,#3b82f6)}
+[data-th=dark] .k span{color:#cbd5e1;text-transform:uppercase;letter-spacing:.6px;font-size:12px}
+[data-th=dark] .rpb{background:#121724}[data-th=dark] .seq u.ib{background:#2563eb}
+[data-th=dark] svg text[fill="#667a6e"]{fill:#9aa6b8}
+[data-th=dark] svg text[fill="#10231a"],[data-th=dark] svg text[fill="#173c2d"]{fill:#e6eaf2}
+[data-th=dark] svg line[stroke="#e3e9df"],[data-th=dark] svg circle[stroke="#e3e9df"],[data-th=dark] svg path[stroke="#e3e9df"]{stroke:#2a3142}
+[data-th=dark] svg circle[stroke="#d9e1d5"]{stroke:#3a4256}
+[data-th=dark] svg circle[stroke="#fff"]{stroke:#161b27}
+[data-th=dark] .seq i[style*="d5ddd2"]{background:#2a3142!important}
+[data-th=dark] .cal svg,[data-th=dark] .cal .lg i{filter:invert(1) hue-rotate(180deg)}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🥎 Contador de Ari · Análisis</h1><small id="st">Sin datos cargados</small></div>
+ <span class="sp"></span>
+ <label class="btn s" title="Puedes cargar varias copias: se acumulan sin duplicar partidos ni entrenos">📂 Añadir copia (.json)<input id="fi" type="file" accept=".json,application/json" multiple hidden></label>
+ <button class="s" id="th">🌙 Modo oscuro</button><button class="s" id="xj">💾 Exportar .json</button><button class="s" id="bg">📺 Pantalla grande</button><button class="s" id="pr">🖨️ Imprimir / PDF</button>
+ <button class="s" id="clr">🗑️ Borrar datos</button>
+</header>
+
+<div id="empty" class="empty"><div class="box">
+ <h2>Arrastra aquí la copia de seguridad</h2>
+ <p>En el contador del iPhone: <b>Ajustes → Copia de seguridad → Guardar copia</b>. Pásala a este ordenador (AirDrop, iCloud Drive, correo…) y suéltala aquí, o usa «Cargar copia».</p>
+ <p class="mut">Puedes cargar varias copias: se combinan sin duplicar partidos ni entrenos. Los datos se quedan guardados en este navegador y no salen del ordenador.</p>
+</div></div>
+
+<main id="app" hidden>
+ <div class="card filters">
+  <label>Equipo<select id="fT"></select></label>
+  <label>Competición<select id="fO"></select></label>
+  <label>Desde<input type="date" id="fA"></label>
+  <label>Hasta<input type="date" id="fZ"></label>
+  <button class="s" id="fX">Quitar filtros</button>
+  <span class="mut" id="fN"></span>
+ </div>
+ <nav class="tabs" id="tabs">
+  <button data-t="res" class="on">Resumen</button><button data-t="ent">Entradas y cansancio</button><button data-t="car">Carga</button>
+  <button data-t="tar">Tarjeta de lanzadora</button><button data-t="vel">Velocidades</button><button data-t="par">Partidos</button><button data-t="tre">Entrenos</button><button data-t="rev">Revisión de datos</button>
+ </nav>
+ <section id="res" class="pn on"></section>
+ <section id="ent" class="pn"></section>
+ <section id="car" class="pn"></section>
+ <section id="tar" class="pn"></section>
+ <section id="vel" class="pn"></section>
+ <section id="par" class="pn"></section>
+ <section id="tre" class="pn"></section>
+ <section id="rev" class="pn"></section>
+</main>
+
+<script>
+const LS='ariPC.v1';
+let DB={games:[],trains:[],files:[]};
+try{const x=JSON.parse(localStorage.getItem(LS));if(x&&x.games)DB=x}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1=v=>(v==null||isNaN(v))?'--':String(Math.round(v*10)/10);
+const pc=v=>(v==null||isNaN(v))?'--':f1(v)+'%';
+const dm=d=>d?String(d).slice(8,10)+'/'+String(d).slice(5,7):'';
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const ipf=o=>Math.floor(o/3)+'.'+(o%3);
+let selId=null,ly=new Date().getFullYear(),lt=true;
+
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){alert('No se pudo guardar en este navegador (¿espacio lleno?). Los datos siguen en pantalla mientras no recargues.')}}
+function merge(list,inc){const m=new Map(list.map(x=>[x.id,x]));inc.forEach(x=>{if(x&&x.id!=null)m.set(x.id,x)});return[...m.values()]}
+async function load(files){
+ for(const f of files){
+  try{
+   const j=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+   if(!Array.isArray(j.history))throw 0;
+   DB.games=merge(DB.games,j.history);DB.trains=merge(DB.trains,Array.isArray(j.trainings)?j.trainings:[]);
+   DB.files.push({n:f.name,d:j.exportDate||'',v:j.appVersion||''});if(+j.targetPct>0)DB.target=+j.targetPct;{const b={...j};['history','trainings','current','trainCurrent'].forEach(k=>delete b[k]);DB.base=b}
+  }catch(e){alert('«'+f.name+'» no parece una copia de seguridad del contador de Ari.')}
+ }
+ DB.files=DB.files.slice(-10);save();init();
+}
+
+/* ---------- cálculo ---------- */
+const isS=t=>/^Strike/.test(t),isF=t=>t==='Foul',isH=t=>t==='Hit del bateador',isB=t=>t==='Bola'||t==='Bola Mala';
+function stat(g){
+ const ev=(g.events||[]).slice().sort((a,b)=>(a.num||0)-(b.num||0));
+ let s=0,f=0,h=0,b=0,hb=0,gb=0;const sp=[];
+ ev.forEach(e=>{const t=e.type;if(isS(t))s++;else if(isF(t))f++;else if(isH(t))h++;else if(isB(t))b++;else if(t==='Golpeada')hb++;else if(t==='Bola Buena')gb++;if(e.speed>0)sp.push(+e.speed)});
+ const n=ev.length,nums=[...new Set(ev.map(e=>+e.inning||1))].sort((a,b)=>a-b),ex=g.extraWarmup||{};
+ const wn=[...new Set(nums.concat(Object.keys(ex).filter(k=>ex[k]>0).map(Number)))].sort((a,b)=>a-b);
+ const warm=wn.reduce((a,k,i)=>a+(i?3:5)+(+ex[k]||0),0);
+ const inn=nums.map((k,i)=>{
+  const e=ev.filter(x=>(+x.inning||1)===k),m=g.innings&&g.innings[k]&&g.innings[k].meta;
+  const cls=!m?'u':((m.entry==='start'&&(m.exit==='complete'||m.exit==='runlimit'))?'c':'p');
+  return{k,rank:i+1,p:e.length,s:e.filter(x=>isS(x.type)).length,g:e.filter(x=>isS(x.type)||isF(x.type)||isH(x.type)||x.type==='Bola Buena').length,m,cls,runs:m?(+m.runs||0):null};
+ });
+ const cl=inn.filter(i=>i.m),all=inn.length>0&&cl.length===inn.length;
+ const team=g.pitcherTeamSide==='away'?g.awayTeam:g.homeTeam,rival=g.pitcherTeamSide==='away'?g.homeTeam:g.awayTeam;
+ return{g,id:g.id,date:g.date||'',team:(team||'').trim(),rival:(rival||'').trim(),tour:(g.tournamentName||'').trim(),score:g.finalScore||'',
+  n,warm,all:n+warm,s,f,h,b,hb,gb,pS:n?s/n*100:null,pG:n?(s+f+h+gb)/n*100:null,inn,nums,
+  runs:cl.length?cl.reduce((a,i)=>a+i.runs,0):null,outs:all?cl.reduce((a,i)=>a+Math.max(0,(+i.m.outsOut||0)-(+i.m.outsIn||0)),0):null,
+  unc:inn.filter(i=>i.cls==='u').length,maxV:sp.length?Math.max(...sp):0,avgV:sp.length?sp.reduce((a,b)=>a+b,0)/sp.length:0,ev};
+}
+function tst(t){let g=0,c=0,best=0;const q=String(t.seq||'');for(const ch of q){if(ch==='B'){g++;c++;if(c>best)best=c}else c=0}
+ return{t,id:t.id,date:t.date||'',n:q.length,g,b:q.length-g,p:q.length?g/q.length*100:null,best,dur:t.dur||0}}
+function games(){
+ const T=$('fT').value,O=$('fO').value,A=$('fA').value,Z=$('fZ').value;
+ return DB.games.map(stat).filter(x=>(!T||x.team===T)&&(!O||x.tour===O)&&(!A||x.date>=A)&&(!Z||x.date<=Z)).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+}
+function trains(){const A=$('fA').value,Z=$('fZ').value;return DB.trains.map(tst).filter(x=>(!A||x.date>=A)&&(!Z||x.date<=Z)).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id)}
+
+/* ---------- gráficas (SVG propio, sin internet) ---------- */
+function bars(items,o={}){
+ if(!items.length)return'<p class="mut">Sin datos con estos filtros.</p>';
+ const W=760,H=o.h||230,L=42,R=10,T=18,B=28,pw=W-L-R,ph=H-T-B;
+ const tot=i=>(i.v||0)+(i.v2||0),max=o.max||Math.max(1,...items.map(tot))*1.12;
+ const sl=pw/items.length,bw=Math.min(46,sl*.66),y=v=>T+ph*(1-v/max);
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="${esc(o.t||'Gráfica')}">`;
+ [0,.5,1].forEach(q=>{const v=max*q;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3e9df"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#667a6e">${Math.round(v)}${o.u||''}</text>`});
+ items.forEach((it,i)=>{
+  const x=L+sl*i+(sl-bw)/2,v=it.v||0,v2=it.v2||0;
+  if(it.v!=null){s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(0,ph*v/max)}" rx="3" fill="${o.c||'#2f6f4e'}"><title>${esc(it.t||it.l)}: ${f1(v)}${o.u||''}</title></rect>`}
+  if(v2>0)s+=`<rect x="${x}" y="${y(v+v2)}" width="${bw}" height="${ph*v2/max}" rx="3" fill="${o.c2||'#38bdf8'}"><title>${esc(it.t||it.l)} (entreno): ${v2}</title></rect>`;
+  if(items.length<=16&&it.v!=null)s+=`<text x="${x+bw/2}" y="${y(v+v2)-4}" font-size="11" font-weight="700" text-anchor="middle" fill="#10231a">${Math.round((v+v2)*10)/10}</text>`;
+  if(items.length<=24||i%Math.ceil(items.length/20)===0)s+=`<text x="${x+bw/2}" y="${H-9}" font-size="11" text-anchor="middle" fill="#667a6e">${esc(it.l)}</text>`;
+ });
+ if(o.avg!=null&&!isNaN(o.avg))s+=`<line x1="${L}" x2="${W-R}" y1="${y(o.avg)}" y2="${y(o.avg)}" stroke="#b91c1c" stroke-dasharray="6 4" stroke-width="1.5"/><text x="${W-R}" y="${y(o.avg)-4}" font-size="11" font-weight="700" text-anchor="end" fill="#b91c1c">media ${f1(o.avg)}${o.u||''}</text>`;
+ return s+'</svg>';
+}
+const leg=a=>'<div class="lg">'+a.map(q=>`<span><i style="background:${q[0]}"></i>${q[1]}</span>`).join('')+'</div>';
+const hl=()=>area.info?`<div>Mejor: <b>${f1(area.info.hi.v)}%</b> (${esc(area.info.hi.l)}) · Peor: <b>${f1(area.info.lo.v)}%</b> (${esc(area.info.lo.l)})</div>`:'';
+function lr(v){const t=v.reduce((a,b)=>a+b,0);if(!t)return v.map(()=>0);const r=v.map(x=>x/t*100),f=r.map(Math.floor);let k=100-f.reduce((a,b)=>a+b,0);r.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(q=>{if(k>0){f[q[1]]++;k--}});return f}
+const kp=(v,l,s)=>`<div class="k"><b>${v}</b><span>${l}</span><small>${s||''}</small></div>`;
+const card=(t,body,note)=>`<div class="card"><h3>${t}</h3>${note?`<div class="mut" style="margin:0 0 6px">${note}</div>`:''}${body}</div>`;
+function tbl(cols,rows,cls){return`<div class="sc"><table><thead><tr>${cols.map(c=>`<th class="${c[1]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`}
+
+/* ---------- pestañas ---------- */
+function rRes(G){
+ const nT=G.reduce((a,x)=>a+x.n,0),S=G.reduce((a,x)=>a+x.s,0),Gd=G.reduce((a,x)=>a+x.s+x.f+x.h+x.gb,0);
+ const cl=G.filter(x=>x.outs!=null),runs=cl.reduce((a,x)=>a+x.runs,0),outs=cl.reduce((a,x)=>a+x.outs,0);
+ const mv=Math.max(0,...G.map(x=>x.maxV)),pS=nT?S/nT*100:null,pG=nT?Gd/nT*100:null,tg=DB.target||70,F=G.reduce((a,x)=>a+x.f,0),Hh=G.reduce((a,x)=>a+x.h+x.gb,0),last=G.slice(-24);
+ $('res').innerHTML=`<div class="card"><h3>Resumen del periodo</h3><div class="ringrow">${donut([['Strikes',S,'#15803d'],['Fouls',F,'#0369a1'],['Hits',Hh,'#4338ca'],['Malas',Math.max(0,nT-Gd),'#ea8a2a']],pG,'Todo bueno',tg)}${donut([['Strike puro',S,'#15803d'],['Resto',nT-S,'#d9e1d5']],pS,'Strike puro')}${gauge(mv)}</div><div class="kp">
+  ${kp(G.length,'Partidos',DB.games.length+' guardados')}${kp(nT,'Pitcheos','sin calentamiento · '+G.reduce((a,x)=>a+x.warm,0)+' de calentamiento')}
+  ${kp(pc(pG),'% todo bueno','objetivo '+tg+'% (del móvil)')}${kp(pc(pS),'% strike puro','solo «Strike»')}${kp(G.length?f1(nT/G.length):'--','Pitcheos / partido','')}
+  ${kp(cl.length?runs:'--','Carreras permitidas',outs>=3?f1(runs*7/(outs/3))+' por 7 entradas · '+ipf(outs)+' IP':'Faltan entradas por clasificar')}
+  ${kp(mv>0?f1(mv)+' mph':'--','Velocidad máxima','')}</div></div>
+  <div class="grid2">${card('% todo bueno por partido',area(last.map(x=>({l:dm(x.date),v:x.pG,t:x.date+' vs '+x.rival})),{tg:tg}),leg([['#0369a1','Cada partido'],['#ea8a2a','Media de los 3 últimos'],['#b91c1c','Objetivo (del móvil)'],['#2f6f4e','Mejor partido'],['#b91c1c','Peor partido']])+hl()+(G.length>24?'Últimos 24 partidos':''))}
+  ${card('% strike puro por partido',area(last.map(x=>({l:dm(x.date),v:x.pS,t:x.date+' vs '+x.rival})),{}),leg([['#0369a1','Cada partido'],['#ea8a2a','Media de los 3 últimos']])+hl()+'Solo lanzamientos «Strike» sobre el total')}
+  ${card('Pitcheos por partido (sin calentamiento)',bars(last.map(x=>({l:dm(x.date),v:x.n,t:x.date+' vs '+x.rival})),{avg:G.length?nT/G.length:null}))}</div>
+  <p class="mut">Todo bueno = strikes + fouls + hits sobre el total (es el objetivo que fijas en el móvil). Strike puro = solo «Strike».</p>`;
+}
+let exOut=false;
+function combo(it){
+ if(!it.length)return'<p class="mut">Sin datos.</p>';
+ const W=760,H=250,L=42,R=46,T=20,B=28,pw=W-L-R,ph=H-T-B,mx=Math.max(1,...it.map(i=>i.v))*1.15,sl=pw/it.length,bw=Math.min(54,sl*.6),Y=v=>T+ph*(1-v/mx),Y2=v=>T+ph*(1-v/100);
+ let q=`<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Pitcheos y % bueno por entrada lanzada">`;
+ [0,.5,1].forEach(f=>{q+=`<line x1="${L}" x2="${W-R}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="#e3e9df"/><text x="${L-6}" y="${Y(mx*f)+4}" font-size="11" text-anchor="end" fill="#667a6e">${Math.round(mx*f)}</text><text x="${W-R+6}" y="${Y2(100*f)+4}" font-size="11" fill="#0369a1">${Math.round(100*f)}%</text>`});
+ it.forEach((o,i)=>{const x=L+sl*i+(sl-bw)/2;q+=`<rect x="${x}" y="${Y(o.v)}" width="${bw}" height="${ph*o.v/mx}" rx="3" fill="#2f6f4e"><title>${esc(o.l)} · media de pitcheos: ${f1(o.v)}${o.n?' · '+o.n+' entradas':''}</title></rect><text x="${x+bw/2}" y="${ph*o.v/mx>=22?Y(o.v)+15:Y(o.v)-4}" font-size="11" font-weight="700" text-anchor="middle" fill="${ph*o.v/mx>=22?'#fff':'#10231a'}">${f1(o.v)}</text><text x="${x+bw/2}" y="${H-9}" font-size="11" text-anchor="middle" fill="#667a6e">${o.l}</text>`});
+ q+=`<polyline fill="none" stroke="#0369a1" stroke-width="2.5" points="${it.map((o,i)=>(L+sl*i+sl/2).toFixed(1)+','+Y2(o.w).toFixed(1)).join(' ')}"/>`+it.map((o,i)=>`<circle cx="${L+sl*i+sl/2}" cy="${Y2(o.w)}" r="4.5" fill="#0369a1" stroke="#fff" stroke-width="1.5"><title>${esc(o.l)} · % de bolas buenas: ${f1(o.w)}%</title></circle><text x="${L+sl*i+sl/2}" y="${Y2(o.w)-9}" font-size="11" font-weight="700" text-anchor="middle" fill="#0369a1">${Math.round(o.w)}%</text>`).join('');
+ return q+'</svg>';
+}
+function rEnt(G){
+ const I=[];G.forEach(x=>x.inn.forEach(i=>{if(i.cls!=='p'&&i.p>0)I.push({x,i,pct:i.g/i.p*100})}));
+ const mu=a=>a.reduce((p,q)=>p+q,0)/a.length,sd=a=>{const m=mu(a);return Math.sqrt(mu(a.map(v=>(v-m)**2)))};
+ const bad=[];
+ if(I.length>=6){const P=I.map(o=>o.i.p),Q=I.map(o=>o.pct),mp=mu(P),sp=sd(P)||1,mq=mu(Q),sq=sd(Q)||1;
+  I.forEach(o=>{o.zp=(o.i.p-mp)/sp;o.zq=(o.pct-mq)/sq;o.bad=o.zp>=2||o.zq<=-2;if(o.bad)bad.push(o)})}
+ const use=exOut?I.filter(o=>!o.bad):I,R={},C={};
+ use.forEach(o=>{const r=R[o.i.rank]||(R[o.i.rank]={p:0,g:0,n:0});r.p+=o.i.p;r.g+=o.i.g;r.n++});
+ G.forEach(x=>x.nums.forEach(k=>{C[k]=(C[k]||0)+1}));
+ const ks=Object.keys(R).map(Number).sort((a,b)=>a-b).slice(0,10),mx=Math.max(0,...Object.keys(C).map(Number));
+ const cmt='1.ª = la primera entrada que lanza en cada partido. Solo entradas completas o sin clasificar'+(exOut?' y sin las atípicas.':'.');
+ $('ent').innerHTML=`<div class="grid2">
+  ${card('Pitcheos por entrada lanzada',bars(ks.map(k=>({l:k+'.ª',v:R[k].p/R[k].n,t:k+'.ª · '+R[k].n+' entradas'}))),cmt)}
+  ${card('% de bolas buenas por entrada lanzada',bars(ks.map(k=>({l:k+'.ª',v:R[k].g/R[k].p*100,t:R[k].n+' entradas'})),{max:100,u:'%',c:'#0369a1'}),'Todo bueno = strikes + fouls + hits. Si baja con las entradas puede indicar cansancio; mira cuántas entradas hay detrás de cada barra.')}</div>
+  ${card('Media de pitcheos y % bueno por entrada lanzada',combo(ks.map(k=>({l:k+'.ª',v:R[k].p/R[k].n,w:R[k].g/R[k].p*100,n:R[k].n,t:k+'.ª entrada lanzada: '+f1(R[k].p/R[k].n)+' pitcheos de media · '+f1(R[k].g/R[k].p*100)+'% bueno · '+R[k].n+' entradas'}))),leg([['#2f6f4e','Media de pitcheos (eje izquierdo)'],['#0369a1','% de bolas buenas (eje derecho)']])+'Si las barras suben y la línea baja, trabaja más y acierta menos.')}
+  ${card('Entradas atípicas',`<label><input type="checkbox" id="xo" ${exOut?'checked':''}> Excluir las entradas atípicas de las medias (${bad.length})</label>`+(bad.length?tbl([['Fecha'],['Rival'],['Entrada'],['Pitcheos','r'],['% bueno','r'],['Motivo']],bad.sort((a,b)=>Math.max(b.zp,-b.zq)-Math.max(a.zp,-a.zq)).map(o=>`<tr data-g="${o.x.id}"><td>${esc(o.x.date)}</td><td>${esc(o.x.rival)}</td><td>${o.i.k}.ª</td><td class="r">${o.i.p}</td><td class="r">${pc(o.pct)}</td><td>${o.zp>=2?'Muchos pitcheos':''}${o.zp>=2&&o.zq<=-2?' y ':''}${o.zq<=-2?'Poco acierto':''}</td></tr>`)):'<p class="mut">No hay entradas atípicas'+(I.length<6?' (se necesitan al menos 6 entradas).':'.')+'</p>'),'Atípica = más de 2 desviaciones por encima de la media de pitcheos o por debajo del % bueno medio. Marca la casilla para ver las medias sin ellas. Haz clic en una fila para ver ese partido.')}
+  ${card('En qué entradas del partido ha lanzado',bars(Array.from({length:mx},(_,i)=>({l:(i+1)+'.ª',v:C[i+1]||0,t:(C[i+1]||0)+' partidos'}))),'Número de partidos en los que lanzó cada entrada del partido.')}`;
+ $('xo').onchange=e=>{exOut=e.target.checked;rEnt(G)};
+ $('ent').querySelectorAll('tr[data-g]').forEach(r=>r.onclick=()=>{selId=+r.dataset.g;render();showTab('par')});
+}
+function rCar(G){
+ const yrs=[...new Set(DB.games.map(g=>+String(g.date).slice(0,4)).concat(DB.trains.map(t=>+String(t.date).slice(0,4))).filter(Boolean))].sort();
+ if(!yrs.length)yrs.push(ly);if(!yrs.includes(ly))ly=yrs[yrs.length-1];
+ const M=Array.from({length:12},()=>({a:0,t:0,n:0}));
+ DB.games.map(stat).forEach(x=>{if(+x.date.slice(0,4)===ly){const m=M[+x.date.slice(5,7)-1];m.a+=x.all;m.n++}});
+ DB.trains.map(tst).forEach(x=>{if(+x.date.slice(0,4)===ly)M[+x.date.slice(5,7)-1].t+=x.n});
+ const it=M.map((m,i)=>({l:MES[i],v:m.a,v2:lt?m.t:0,t:MES[i]+' '+ly}));
+ const A=M.reduce((a,m)=>a+m.a,0),Tn=M.reduce((a,m)=>a+m.t,0);
+ $('car').innerHTML=`<div class="card"><div class="row"><label>Año <select id="ly">${yrs.map(y=>`<option ${y===ly?'selected':''}>${y}</option>`).join('')}</select></label><label><input type="checkbox" id="lt" ${lt?'checked':''}> Incluir lanzamientos de entreno</label><span class="mut">Se aplica al calendario y a la carga mensual. Por defecto se muestra el año actual; si hay varios años, cámbialo aquí.</span></div></div>`+card('Calendario de carga '+ly,'<div class="cal">'+heat()+leg([[PG[2],'Día con partido'],[PB[2],'Día con entreno'],[PV[2],'Partido y entreno el mismo día'],['#e9eee6','Sin lanzamientos']])+leg([[PG[0],'Pocos lanzamientos'],[PG[1],''],[PG[2],''],[PG[3],'Muchos lanzamientos']])+'</div>','Cada cuadrado es un día. El color indica el tipo de día y el tono, cuánto lanzó (relativo al día de más carga del año).')+card('Carga mensual de lanzamiento',`
+   <div class="kp">${kp(A+(lt?Tn:0),'Pitcheos del año','partidos con calentamiento'+(lt?' + entrenos':''))}${kp(M.reduce((a,m)=>a+m.n,0),'Partidos',ly)}${kp(Tn,'Lanzamientos de entreno',lt?'incluidos':'no incluidos')}</div>
+   ${bars(it,{c:'#2f6f4e',c2:'#38bdf8'})}${leg([['#2f6f4e','Partidos (con calentamiento)'],['#38bdf8','Entrenos']])}<p class="mut">Esta pestaña ignora los filtros de equipo y competición: la carga del brazo es la suma de todo.</p>`);
+ $('ly').onchange=e=>{ly=+e.target.value;rCar(G)};$('lt').onchange=e=>{lt=e.target.checked;rCar(G)};
+}
+function rPar(G){
+ const rows=G.slice().reverse().map(x=>`<tr data-id="${x.id}"><td>${esc(x.date)}</td><td>${esc(x.rival||'—')}</td><td>${esc(x.tour)}</td><td>${esc(x.score)}</td><td class="r">${x.n}</td><td class="r">${pc(x.pS)}</td><td class="r">${pc(x.pG)}</td><td class="r">${x.runs==null?'--':x.runs}</td><td>${x.nums.map(k=>k+'.ª').join(', ')}</td><td class="r">${x.maxV>0?f1(x.maxV):'--'}</td></tr>`);
+ const x=G.find(y=>y.id===selId);let det='';
+ if(x){const col={Strike:'#15803d',Foul:'#0369a1','Hit del bateador':'#4338ca',Bola:'#c2410c',Golpeada:'#b91c1c'};
+  det=card('Detalle · '+esc(x.date)+' vs '+esc(x.rival),tbl([['Entrada'],['Tipo'],['Pitcheos','r'],['Strikes','r'],['Carreras','r']],x.inn.map(i=>`<tr><td>${i.k}.ª</td><td><span class="tag ${i.cls==='c'?'':i.cls}">${i.cls==='c'?'completa':i.cls==='p'?'parcial':'sin clasificar'}</span></td><td class="r">${i.p}</td><td class="r">${i.s}</td><td class="r">${i.runs==null?'--':i.runs}</td></tr>`))+
+  `<div class="seq">${x.ev.map(e=>`<i style="background:${isS(e.type)?col.Strike:(col[e.type]||'#8a9a90')}" title="${esc((e.inning||1)+'.ª · '+e.type+(e.speed?' · '+e.speed+' mph':''))}"></i>`).join('')}</div><span class="mut">Cada punto es un lanzamiento (pasa el ratón para ver el detalle).</span><div class="row" style="margin-top:10px"><button id="edG">✏️ Editar este partido</button><span class="mut">Corrige resultado, carreras o velocidades y exporta un .json nuevo.</span></div><div id="rp"></div>`);}
+ $('par').innerHTML=card('Partidos ('+G.length+')',`<div class="row" style="margin-bottom:8px"><button class="s" id="csv">⬇️ Exportar CSV</button><span class="mut">Haz clic en un partido para ver su detalle.</span></div>`+tbl([['Fecha'],['Rival'],['Competición'],['Resultado'],['Pitcheos','r'],['% strikes','r'],['% bueno','r'],['Carreras','r'],['Entradas'],['Vel. máx','r']],rows))+det;
+ $('par').querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>{selId=+r.dataset.id;rPar(G)});if(x){replay(x);$('edG').onclick=()=>editGame(x.id)}
+ $('csv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const L=[['Fecha','Rival','Competición','Resultado','Pitcheos','Calentamiento','% strikes','% bueno','Carreras','Entradas lanzadas','Vel. máx'].map(q).join(';')];
+  G.forEach(x=>L.push([x.date,x.rival,x.tour,x.score,x.n,x.warm,f1(x.pS),f1(x.pG),x.runs==null?'':x.runs,x.nums.join(','),x.maxV||''].map(q).join(';')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+L.join('\r\n')],{type:'text/csv'}));a.download='partidos-ari.csv';a.click()};
+}
+function rTre(){rTre0();$('tre').insertAdjacentHTML('afterbegin','<div class="row" style="margin-bottom:12px"><button id="addT">➕ Añadir entreno</button></div>');$('addT').onclick=()=>editTrain(0);$('tre').querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>editTrain(+b.dataset.te))}
+function rTre0(){
+ const T=trains(),n=T.reduce((a,x)=>a+x.n,0),g=T.reduce((a,x)=>a+x.g,0),p=n?g/n*100:null,last=T.slice(-30);
+ $('tre').innerHTML=card('Entrenos ('+T.length+')',`<div class="kp">${kp(n,'Lanzamientos',g+' buenas · '+(n-g)+' malas')}${kp(pc(p),'% bolas buenas','')}${kp(Math.max(0,...T.map(x=>x.best)),'Mejor racha','buenas seguidas')}${kp(T.length?f1(n/T.length):'--','Media por entreno','lanzamientos')}</div>`)+
+  card('% de bolas buenas por entreno',bars(last.map(x=>({l:dm(x.date),v:x.p,t:x.date+' · '+x.n+' lanzamientos'})),{max:100,u:'%',c:'#0369a1',avg:p}),T.length>30?'Últimos 30 entrenos':'')+
+  card('Detalle',tbl([['Fecha'],['Lugar'],['Objetivo'],['Lanz.','r'],['Buenas','r'],['% buenas','r'],['Racha','r'],['']],T.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.t.place)}</td><td>${esc(x.t.focus)}</td><td class="r">${x.n}</td><td class="r">${x.g}</td><td class="r">${pc(x.p)}</td><td class="r">${x.best}</td><td><button class="s" data-te="${x.id}">✏️</button></td></tr>`)));
+}
+function rRev(G){
+ const bad=G.filter(x=>x.unc>0||!x.n);
+ $('rev').innerHTML=card('Partidos con datos por completar',bad.length?tbl([['Fecha'],['Rival'],['Entradas sin clasificar','r'],['Motivo']],bad.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.rival)}</td><td class="r">${x.unc}</td><td>${x.n?'Clasifica las entradas en el móvil: ✏️ Editar → Entradas':'Sin lanzamientos'}</td></tr>`)):'<p>Todos los partidos tienen sus entradas clasificadas. ✅</p>',
+  'Para corregirlos, hazlo en el contador del iPhone y vuelve a cargar la copia nueva aquí.')+
+  card('Copias cargadas',DB.files.length?tbl([['Archivo'],['Fecha de la copia'],['Versión']],DB.files.slice().reverse().map(f=>`<tr><td>${esc(f.n)}</td><td>${esc(f.d.slice(0,16).replace('T',' '))}</td><td>${esc(f.v)}</td></tr>`)):'<p class="mut">—</p>');
+}
+
+/* ---------- visual ---------- */
+function ring(v,t){
+ const C=2*Math.PI*58,f=v==null?0:Math.min(100,v)/100,ok=v!=null&&v>=t,a=t*3.6*Math.PI/180;
+ return`<figure><svg viewBox="0 0 150 150" width="150" role="img" aria-label="% strikes"><circle cx="75" cy="75" r="58" fill="none" stroke="#e3e9df" stroke-width="14"/><circle cx="75" cy="75" r="58" fill="none" stroke="${ok?'#2f6f4e':'#ea8a2a'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 75 75)"/><line x1="${75+Math.sin(a)*48}" y1="${75-Math.cos(a)*48}" x2="${75+Math.sin(a)*68}" y2="${75-Math.cos(a)*68}" stroke="#b91c1c" stroke-width="3"/><text x="75" y="82" text-anchor="middle" font-size="26" font-weight="800" fill="#173c2d">${pc(v)}</text></svg>% strikes<br><small class="mut">objetivo ${t}% (marca roja)</small></figure>`;
+}
+function gauge(v){
+ const f=v>0?Math.max(0,Math.min(1,(v-30)/40)):0,L=Math.PI*60;
+ return`<figure><svg viewBox="0 0 150 100" width="170" role="img" aria-label="Velocidad máxima"><path d="M15 85 A60 60 0 0 1 135 85" fill="none" stroke="#e3e9df" stroke-width="14" stroke-linecap="round"/><path d="M15 85 A60 60 0 0 1 135 85" fill="none" stroke="#0369a1" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L*f} ${L}"/><text x="75" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="#173c2d">${v>0?f1(v):'--'}</text><text x="75" y="92" text-anchor="middle" font-size="11" fill="#667a6e">mph</text></svg>Velocidad máxima<br><small class="mut">escala 30–70 mph</small></figure>`;
+}
+function area(it,o={}){
+ const P=it.map((x,i)=>({...x,i})).filter(x=>x.v!=null);
+ if(P.length<2)return'<p class="mut">Se necesitan al menos 2 partidos con datos.</p>';
+ const W=760,H=240,L=42,R=84,T=20,B=28,pw=W-L-R,ph=H-T-B,n=it.length,X=i=>L+pw*(n>1?i/(n-1):.5),Y=v=>T+ph*(1-v/100);
+ const mv=P.map((x,k)=>{const q=P.slice(Math.max(0,k-2),k+1);return{i:x.i,v:q.reduce((a,b)=>a+b.v,0)/q.length}});
+ const d=P.map((x,k)=>(k?'L':'M')+X(x.i).toFixed(1)+' '+Y(x.v).toFixed(1)).join('');
+ const hi=P.reduce((a,b)=>b.v>a.v?b:a),lo=P.reduce((a,b)=>b.v<a.v?b:a);
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="% de strikes por partido"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0369a1" stop-opacity=".35"/><stop offset="1" stop-color="#0369a1" stop-opacity="0"/></linearGradient></defs>`;
+ [0,50,100].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e9df"/><text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="#667a6e">${v}%</text>`});
+ s+=`<path d="${d}L${X(P[P.length-1].i)} ${Y(0)}L${X(P[0].i)} ${Y(0)}Z" fill="url(#ga)"/><path d="${d}" fill="none" stroke="#0369a1" stroke-width="2.5"/>`;
+ if(o.tg)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(o.tg)}" y2="${Y(o.tg)}" stroke="#b91c1c" stroke-dasharray="6 4"/><text x="${W-R+6}" y="${Y(o.tg)+4}" font-size="11" font-weight="700" fill="#b91c1c">objetivo ${o.tg}%</text>`;
+ s+=`<path d="${mv.map((x,k)=>(k?'L':'M')+X(x.i).toFixed(1)+' '+Y(x.v).toFixed(1)).join('')}" fill="none" stroke="#ea8a2a" stroke-width="2.5" stroke-linejoin="round"/>`;
+ P.forEach(x=>{s+=`<circle cx="${X(x.i)}" cy="${Y(x.v)}" r="${x===hi||x===lo?6:3.5}" fill="${x===hi?'#2f6f4e':x===lo?'#b91c1c':'#0369a1'}" stroke="#fff" stroke-width="1.5"><title>${esc(x.t||x.l)}: ${f1(x.v)}%</title></circle>`});
+ area.info={hi,lo};
+ it.forEach((x,i)=>{if(n<=16||i%Math.ceil(n/16)===0)s+=`<text x="${X(i)}" y="${H-9}" font-size="11" text-anchor="middle" fill="#667a6e">${esc(x.l)}</text>`});
+ return s+'</svg>';
+}
+const PG=['#cfe8c4','#93c98a','#4a9a62','#1d5a3b'],PB=['#cfe6f7','#8cc4ec','#3b94d1','#075985'],PV=['#e1d4f7','#bba0ee','#8b5cf6','#5b21b6'];
+function heat(){
+ const D={},k2=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ DB.games.map(stat).forEach(x=>{if(+x.date.slice(0,4)===ly){(D[x.date]=D[x.date]||{g:0,t:0}).g+=x.all}});
+ DB.trains.map(tst).forEach(x=>{if(+x.date.slice(0,4)===ly&&lt){(D[x.date]=D[x.date]||{g:0,t:0}).t+=x.n}});
+ const mx=Math.max(1,...Object.values(D).map(d=>d.g+d.t)),off=(new Date(ly,0,1).getDay()+6)%7;
+ let s=`<svg viewBox="0 0 850 150" class="hm" role="img" aria-label="Calendario de carga ${ly}">`;
+ ['L','X','V'].forEach((c,i)=>{s+=`<text x="4" y="${20+i*30+11}" font-size="10" fill="#667a6e">${c}</text>`});
+ for(let m=0;m<12;m++){const di=Math.round((new Date(ly,m,1)-new Date(ly,0,1))/864e5);s+=`<text x="${34+Math.floor((di+off)/7)*15}" y="12" font-size="11" fill="#667a6e">${MES[m]}</text>`}
+ for(let i=0;i<366;i++){const d=new Date(ly,0,1+i);if(d.getFullYear()!==ly)break;const k=k2(d),v=D[k],tot=v?v.g+v.t:0,lv=tot?Math.min(3,Math.floor(4*tot/(mx+.001))):0,pal=!tot?null:(v.g&&v.t?PV:v.g?PG:PB);
+  s+=`<rect x="${34+Math.floor((i+off)/7)*15}" y="${20+((i+off)%7)*15}" width="12" height="12" rx="2" fill="${!tot?'#e9eee6':pal[lv]}"><title>${k}: ${v&&v.g?v.g+' de partido (con calentamiento)':''}${v&&v.g&&v.t?' + ':''}${v&&v.t?v.t+' de entreno':''}${tot?'':'sin lanzamientos'}</title></rect>`}
+ return s+'</svg>';
+}
+let rpT=null;
+function turnsOf(ev){let inn=null,b=0,s=0,turn=0;return ev.map(e=>{const k=+e.inning||1,o={};if(k!==inn){inn=k;b=0;s=0;turn=0;o.newInn=k}o.first=(b===0&&s===0);if(o.first)turn++;o.turn=turn;const t=e.type;let end=null;if(isS(t)){s++;if(s>=3)end='K'}else if(isF(t)){if(s<2)s++}else if(isB(t)){b++;if(b>=4)end='BB'}else if(isH(t))end='Hit';else if(t==='Golpeada')end='HBP';if(end){b=0;s=0}o.end=end;return o})}
+function replay(x){
+ clearInterval(rpT);const box=$('rp');if(!box)return;const ev=x.ev,TT=turnsOf(ev);let i=0;
+ box.innerHTML=`<div class="rpb"><b>Repetición del partido</b><div class="rps"><div><small>Entrada</small><b id="rI">–</b></div><div><small>Lanzamiento</small><b id="rN">0/${ev.length}</b></div><div><small>Strikes</small><b id="rS">0</b></div><div><small>Bolas</small><b id="rB">0</b></div><div><small>Turno</small><b id="rU">–</b></div></div><div id="rT" class="rpt">Pulsa ▶ para verlo lanzamiento a lanzamiento</div><div class="seq" id="rD">${ev.map((e,j)=>(TT[j].newInn?`<u class="ib">${TT[j].newInn}.ª entrada</u>`:(TT[j].first&&j?'<s class="bs" title="Cambio de bateadora"></s>':''))+(TT[j].end==='K'?'<i class="kk" title="Ponche">K</i>':'<i></i>')).join('')}</div><div class="row"><button id="rP">▶ Reproducir</button><button class="s" id="rR">⏮ Inicio</button><button class="s" id="rF">⏭ Paso</button><select id="rV"><option value="1400">Muy lento</option><option value="700">Lento</option><option value="350" selected>Normal</option><option value="120">Rápido</option></select></div>${leg([['#15803d','Strike'],['#0369a1','Foul'],['#4338ca','Hit'],['#c2410c','Bola'],['#b91c1c','Golpeada']])}<div class="mut">Barra vertical = cambio de bateadora · etiqueta verde = cambio de entrada · <b>K</b> con borde amarillo = ponche</div></div>`;
+ const col={Strike:'#15803d',Foul:'#0369a1','Hit del bateador':'#4338ca',Bola:'#c2410c',Golpeada:'#b91c1c'},dots=$('rD').querySelectorAll('i');
+ const stop=()=>{clearInterval(rpT);rpT=null;$('rP').textContent='▶ Reproducir'};
+ const paint=()=>{const a=ev.slice(0,i);$('rN').textContent=i+'/'+ev.length;$('rS').textContent=a.filter(e=>isS(e.type)).length;$('rB').textContent=a.filter(e=>isB(e.type)).length;
+  [...dots].forEach((d,j)=>{const e=ev[j];d.classList.toggle('now',j===i-1);d.style.background=j<i?(isS(e.type)?col.Strike:(col[e.type]||'#8a9a90')):'#d5ddd2'});
+  if(i){const e=ev[i-1],c=isS(e.type)?col.Strike:(col[e.type]||'#556');const o=TT[i-1];$('rI').textContent=(e.inning||1)+'.ª';$('rU').textContent=o.turn;$('rT').innerHTML=`${o.newInn?'<b>▶ Entrada '+o.newInn+'</b> · ':''}${o.first?'Nueva bateadora (turno '+o.turn+') · ':''}<span style="color:${c}">${esc(e.type)}</span>${e.speed?' · '+e.speed+' mph':''}${o.end?' · <b>'+({K:'¡PONCHE!',BB:'Base por bolas',Hit:'Hit',HBP:'Golpeada'})[o.end]+'</b>':''}`}else{$('rI').textContent='–';$('rT').textContent='Pulsa ▶ para verlo lanzamiento a lanzamiento'}};
+ const step=()=>{if(i<ev.length){i++;paint()}if(i>=ev.length)stop()};
+ $('rP').onclick=()=>{if(rpT){stop();return}if(i>=ev.length)i=0;$('rP').textContent='⏸ Pausa';rpT=setInterval(step,+$('rV').value);step()};
+ $('rR').onclick=()=>{stop();i=0;paint()};$('rF').onclick=()=>{stop();step()};
+ $('rV').onchange=()=>{if(rpT){clearInterval(rpT);rpT=setInterval(step,+$('rV').value)}};
+}
+function cardSvg(G){
+ const nT=G.reduce((a,x)=>a+x.n,0),S=G.reduce((a,x)=>a+x.s,0),pS=nT?S/nT*100:null,pG=nT?G.reduce((a,x)=>a+x.s+x.f+x.h+x.gb,0)/nT*100:null,mv=Math.max(0,...G.map(x=>x.maxV));
+ const name=(DB.games.length&&DB.games[DB.games.length-1].pitcher)||'Ari';
+ const best=G.filter(x=>x.n>=20&&x.pG!=null).sort((a,b)=>b.pG-a.pG)[0],most=G.slice().sort((a,b)=>b.n-a.n)[0],fast=G.filter(x=>x.maxV>0).sort((a,b)=>b.maxV-a.maxV)[0];
+ const T=G.filter(x=>x.n>=20&&x.pS!=null).sort((a,b)=>b.pS-a.pS)[0],sp=G.slice(-10).map(x=>x.pG).filter(v=>v!=null);
+ const C=2*Math.PI*62,rec=[['Mejor % todo bueno',best?pc(best.pG):'--',best?best.date:''],['Más pitcheos en un partido',most?most.n:'--',most?most.date:''],['Velocidad máxima',fast?f1(fast.maxV)+' mph':'--',fast?fast.date:''],['Mejor % strike puro',T?pc(T.pS):'--',T?T.date:'']];
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4d3a"/><stop offset="1" stop-color="#0d2218"/></linearGradient></defs><rect width="600" height="380" rx="26" fill="url(#cg)"/><rect x="10" y="10" width="580" height="360" rx="20" fill="none" stroke="#d8f36a" stroke-width="2"/>`
+ +`<text x="36" y="48" font-family="Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#d8f36a">SOFTBALL · LANZADORA</text><text x="36" y="98" font-family="Helvetica,Arial,sans-serif" font-size="50" font-weight="800" fill="#fff">${esc(name)}</text>`
+ +`<text x="36" y="122" font-family="Helvetica,Arial,sans-serif" font-size="14" fill="#a9c7b5">${G.length} partidos · ${nT} lanzamientos · strike puro ${pc(pS)}</text>`
+ +`<circle cx="110" cy="225" r="62" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/><circle cx="110" cy="225" r="62" fill="none" stroke="#d8f36a" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*(pG||0)/100} ${C}" transform="rotate(-90 110 225)"/>`
+ +`<text x="110" y="234" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#fff">${pc(pG)}</text><text x="110" y="310" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="13" fill="#a9c7b5">% todo bueno</text>`;
+ rec.forEach((r,i)=>{const y=162+i*46;s+=`<text x="230" y="${y}" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#a9c7b5">${r[0]}</text><text x="230" y="${y+23}" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="800" fill="#fff">${r[1]}</text><text x="560" y="${y+23}" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="12" fill="#a9c7b5">${r[2]}</text>`});
+ if(sp.length>1){s+=`<polyline fill="none" stroke="#d8f36a" stroke-width="3" stroke-linejoin="round" points="${sp.map((v,i)=>(230+i*(330/(sp.length-1))).toFixed(0)+','+(350-v*.4).toFixed(0)).join(' ')}"/><text x="230" y="366" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="#a9c7b5">Tendencia de los últimos ${sp.length} partidos</text>`}
+ return s+'</svg>';
+}
+function rTar(G){
+ $('tar').innerHTML=card('Tarjeta de lanzadora',`<div class="cardbox">${cardSvg(G)}<div><p class="mut" style="max-width:300px">Resume el periodo filtrado: % de strikes, récords con fecha y tendencia. Solo cuenta partidos (no entrenos); los récords necesitan al menos 20 lanzamientos.</p><button id="cdl">⬇️ Guardar tarjeta (PNG)</button></div></div>`);
+ $('cdl').onclick=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=1200;c.height=760;c.getContext('2d').drawImage(im,0,0,1200,760);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tarjeta-ari.png';a.click()},'image/png')};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cardSvg(G))};
+}
+
+/* ---------- quesos, velocidades, editor ---------- */
+function donut(segs,v,label,t){
+ const tot=segs.reduce((a,q)=>a+q[1],0),C=2*Math.PI*52;let off=0,arcs='';
+ if(tot)segs.forEach(q=>{const d=C*q[1]/tot;arcs+=`<circle cx="70" cy="70" r="52" fill="none" stroke="${q[2]}" stroke-width="22" stroke-dasharray="${d} ${C-d}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${q[0]}: ${q[1]}</title></circle>`;off+=d});
+ const a=(t||0)*3.6*Math.PI/180,tick=t?`<line x1="${70+Math.sin(a)*38}" y1="${70-Math.cos(a)*38}" x2="${70+Math.sin(a)*66}" y2="${70-Math.cos(a)*66}" stroke="#b91c1c" stroke-width="3"/>`:'';
+ const pcs=lr(segs.map(q=>q[1])),lgd=segs.map((q,i)=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${q[2]};margin-right:4px"></i>${q[0]} ${pcs[i]}%</span>`).join(' ');
+ return`<figure><svg viewBox="0 0 140 140" width="160" role="img" aria-label="${label}"><circle cx="70" cy="70" r="52" fill="none" stroke="#e3e9df" stroke-width="22"/>${arcs}${tick}<text x="70" y="77" text-anchor="middle" font-size="24" font-weight="800" fill="#173c2d">${pc(v)}</text></svg>${label}${t?`<br><small class="mut">objetivo ${t}% (marca roja)</small>`:''}<br><small class="mut" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:220px">${lgd}</small></figure>`;
+}
+function rVel(G){rVel0(G);const gs=G.slice().reverse();if(!gs.length)return;
+ $('vel').insertAdjacentHTML('beforeend',card('Añadir velocidades a mano',`<div class="row"><label class="fl">Partido<select id="vG">${gs.map(x=>`<option value="${x.id}">${esc(x.date)} vs ${esc(x.rival)}</option>`).join('')}</select></label><label class="fl">Desde el lanzamiento nº<input type="number" id="vN" min="1" value="1" style="width:90px"></label></div><label class="fl" style="margin-top:8px">Velocidades (mph) separadas por espacios o «;»<textarea id="vT" rows="2" placeholder="Ej. 48.5 50 49.2"></textarea></label><div class="row" style="margin-top:8px"><button id="vA">Añadir</button><span class="mut">Se asignan en orden a los lanzamientos del partido, desde el nº indicado. Luego usa «Exportar .json».</span></div>`));
+ $('vA').onclick=()=>{const g=DB.games.find(y=>y.id===+$('vG').value);if(!g)return;const ev=(g.events||[]).slice().sort((a,b)=>(a.num||0)-(b.num||0)),vs=$('vT').value.split(/[;\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(v=>v>0);
+  if(!vs.length){alert('Escribe al menos una velocidad.');return}const st=Math.max(1,+$('vN').value||1)-1;if(st+vs.length>ev.length)alert('Hay más velocidades que lanzamientos: se añaden solo las que caben ('+Math.max(0,ev.length-st)+').');
+  vs.forEach((v,i)=>{if(ev[st+i])ev[st+i].speed=v});g.editedAt=Date.now();save();init()};
+}
+function rVel0(G){
+ const V=G.map(x=>({x,s:x.ev.filter(e=>e.speed>0).map(e=>+e.speed)})).filter(o=>o.s.length),all=V.flatMap(o=>o.s);
+ if(!all.length){$('vel').innerHTML=card('Velocidades','<p class="mut">No hay velocidades con estos filtros. Se miden con el analizador de vídeo del contador.</p>');return}
+ const mx=Math.max(...all),mn=Math.min(...all),av=all.reduce((a,b)=>a+b,0)/all.length,bn={};
+ all.forEach(v=>{const b=Math.floor(v/2)*2;bn[b]=(bn[b]||0)+1});
+ const ks=Object.keys(bn).map(Number),hb=[];for(let k=Math.min(...ks);k<=Math.max(...ks);k+=2)hb.push({l:String(k),v:bn[k]||0,t:k+'–'+(k+2)+' mph'});
+ const m=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ $('vel').innerHTML=card('Resumen de velocidades',`<div class="kp">${kp(f1(mx)+' mph','Máxima','')}${kp(f1(av)+' mph','Media','')}${kp(f1(mn)+' mph','Mínima','')}${kp(all.length,'Lanzamientos medidos',V.length+' partidos')}</div>`)+
+  `<div class="grid2">${card('Velocidad máxima por partido',bars(V.map(o=>({l:dm(o.x.date),v:Math.max(...o.s),t:o.x.date+' · media '+f1(m(o.s))+' mph'})),{c:'#7c3aed',avg:av}),leg([['#7c3aed','Velocidad máxima de cada partido (mph)'],['#b91c1c','Media global']]))}${card('Distribución de velocidades',bars(hb,{c:'#0369a1'}),'Lanzamientos en cada tramo de 2 mph')}</div>`+
+  card('Detalle por partido',tbl([['Fecha'],['Rival'],['Medidos','r'],['Mín.','r'],['Media','r'],['Máx.','r']],V.slice().reverse().map(o=>`<tr><td>${esc(o.x.date)}</td><td>${esc(o.x.rival)}</td><td class="r">${o.s.length}</td><td class="r">${f1(Math.min(...o.s))}</td><td class="r">${f1(m(o.s))}</td><td class="r">${f1(Math.max(...o.s))}</td></tr>`)),'Para corregir una velocidad: Partidos → abre el partido → ✏️ Editar este partido.');
+}
+function editGame(id){
+ const g=DB.games.find(y=>y.id===id);if(!g)return;
+ let d=$('dl');if(!d){d=document.createElement('dialog');d.id='dl';document.body.appendChild(d)}
+ const ev=(g.events||[]).slice().sort((a,b)=>(a.num||0)-(b.num||0)),inn=[...new Set(ev.map(e=>+e.inning||1))].sort((a,b)=>a-b),mt=k=>g.innings&&g.innings[k]&&g.innings[k].meta;
+ d.innerHTML=`<form class="dlf" method="dialog"><h3>✏️ Editar partido · ${esc(g.date)}</h3><div class="filters"><label>Fecha<input type="date" id="eD" value="${esc(g.date||'')}"></label><label>Competición<input id="eO" value="${esc(g.tournamentName||'')}"></label><label>Resultado<input id="eS" value="${esc(g.finalScore||'')}"></label></div>
+ <label style="margin-top:10px">Comentario<textarea id="eC" rows="2">${esc(g.comment||'')}</textarea></label>
+ <h4>Entradas</h4><div class="sc"><table><thead><tr><th>Entrada</th><th>Tipo</th><th>Carreras</th></tr></thead><tbody>${inn.map(k=>{const m=mt(k),cp=m&&!(m.entry==='start'&&(m.exit==='complete'||m.exit==='runlimit'));return`<tr><td>${k}.ª</td><td><select data-k="${k}" ${cp?'disabled':''}><option value="u" ${!m?'selected':''}>Sin clasificar</option><option value="c" ${m&&!cp?'selected':''}>Completa</option>${cp?'<option selected>Parcial (se edita en el móvil)</option>':''}</select></td><td><input type="number" min="0" max="30" data-r="${k}" value="${m?(+m.runs||0):0}" style="width:80px"></td></tr>`}).join('')}</tbody></table></div>
+ <h4>Velocidades (mph)</h4><div class="sc" style="max-height:230px"><table><tbody>${ev.map((e,i)=>`<tr><td>#${i+1}</td><td>${e.inning||1}.ª</td><td>${esc(e.type)}</td><td><input type="number" step="0.1" min="0" data-v="${i}" value="${e.speed>0?e.speed:''}" style="width:90px"></td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:14px"><button id="eOk" value="ok">Guardar cambios</button><button class="s" value="x">Cancelar</button></div></form>`;
+ d.showModal();
+ $('eOk').onclick=e=>{e.preventDefault();
+  g.date=$('eD').value||g.date;g.tournamentName=$('eO').value.trim();g.finalScore=$('eS').value.trim();g.comment=$('eC').value.trim();g.innings=g.innings||{};
+  d.querySelectorAll('select[data-k]').forEach(sl=>{const k=sl.dataset.k,runs=Math.max(0,+d.querySelector('[data-r="'+k+'"]').value||0),m=g.innings[k]&&g.innings[k].meta;
+   if(sl.disabled){if(m)m.runs=runs}
+   else if(sl.value==='c'){if(m)m.runs=runs;else{const q=ev.filter(x=>(+x.inning||1)==k);g.innings[k]=g.innings[k]||{pitches:q.length,balls:q.filter(x=>isB(x.type)).length,strikes:q.filter(x=>isS(x.type)).length,fouls:q.filter(x=>isF(x.type)).length};g.innings[k].meta={entry:'start',outsIn:0,exit:'complete',outsOut:3,runs}}}
+   else if(g.innings[k])delete g.innings[k].meta});
+  d.querySelectorAll('input[data-v]').forEach(i=>{const v=parseFloat(i.value);ev[+i.dataset.v].speed=v>0?v:null});
+  g.editedAt=Date.now();d.close();save();init();
+ };
+}
+function editTrain(id){
+ const t=id?DB.trains.find(y=>y.id===id):null,o=t||{date:new Date().toISOString().slice(0,10),time:'18:00',place:'',focus:'',note:'',seq:'',dur:0};
+ let d=$('dl');if(!d){d=document.createElement('dialog');d.id='dl';document.body.appendChild(d)}
+ d.innerHTML=`<form class="dlf" method="dialog"><h3>${t?'✏️ Editar':'➕ Añadir'} entreno</h3><div class="filters"><label>Fecha<input type="date" id="tD" value="${esc(o.date)}"></label><label>Hora<input type="time" id="tH" value="${esc(o.time||'')}"></label><label>Lugar<input id="tL" value="${esc(o.place)}"></label><label>Objetivo / ejercicio<input id="tF" value="${esc(o.focus)}"></label></div>
+ <label style="margin-top:10px">Nota<input id="tN" value="${esc(o.note)}"></label><label style="margin-top:10px">Duración (minutos)<input type="number" id="tM" min="0" value="${o.dur?Math.round(o.dur/60):''}" style="width:120px"></label>
+ <label style="margin-top:10px">Secuencia (B = bola buena, M = bola mala)<textarea id="tS" rows="4" style="font-family:monospace;letter-spacing:1px">${esc(o.seq)}</textarea></label><div class="mut" id="tC" style="margin-top:4px"></div>
+ <div class="row" style="margin-top:14px"><button id="tOk" value="ok">Guardar</button><button class="s" value="x">Cancelar</button>${t?'<button class="s" id="tX" value="x" style="color:#b91c1c">Eliminar</button>':''}</div></form>`;
+ const cnt=()=>{const q=$('tS').value.toUpperCase().replace(/[^BM]/g,'');$('tS').value=q;const g=[...q].filter(c=>c==='B').length;$('tC').textContent=`Buenas ${g} · Malas ${q.length-g} · Total ${q.length}`};
+ $('tS').oninput=cnt;cnt();d.showModal();
+ $('tOk').onclick=e=>{e.preventDefault();const q=$('tS').value;if(!q||!$('tD').value){alert('Pon la fecha y al menos un lanzamiento.');return}
+  const r=t||{id:Date.now(),pitcher:(DB.games.length&&DB.games[DB.games.length-1].pitcher)||'Ari'};
+  Object.assign(r,{date:$('tD').value,time:$('tH').value,place:$('tL').value.trim(),focus:$('tF').value.trim(),note:$('tN').value.trim(),seq:q,dur:Math.round((+$('tM').value||0)*60),editedAt:Date.now()});
+  if(!t)DB.trains.push(r);d.close();save();init()};
+ if(t)$('tX').onclick=e=>{e.preventDefault();if(confirm('¿Eliminar este entreno? (En el móvil seguirá existiendo hasta que lo borres allí.)')){DB.trains=DB.trains.filter(y=>y.id!==id);d.close();save();init()}};
+}
+$('xj').onclick=()=>{
+ if(!DB.games.length&&!DB.trains.length){alert('No hay datos cargados.');return}
+ const o=Object.assign({app:'softbol-ari',version:3},DB.base||{},{app:'softbol-ari',appVersion:'PC',pcExport:true,exportDate:new Date().toISOString(),history:DB.games.slice().sort((a,b)=>b.id-a.id),trainings:DB.trains.slice().sort((a,b)=>b.id-a.id)});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download='copia-ari-corregida-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ alert('Copia exportada.\nEn el móvil: Ajustes → Restaurar copia → Combinar.\nLos partidos que has editado aquí actualizarán a los del móvil (necesita el contador V3.05). Los demás no se tocan.');
+};
+
+/* ---------- arranque ---------- */
+function opts(sel,vals,all){const c=sel.value;sel.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>`<option ${v===c?'selected':''}>${esc(v)}</option>`).join('')}
+function render(){const G=games();$('fN').textContent=G.length+' de '+DB.games.length+' partidos';rRes(G);rEnt(G);rCar(G);rTar(G);rVel(G);rPar(G);rTre();rRev(G)}
+function init(){
+ const has=DB.games.length||DB.trains.length;
+ $('empty').hidden=!!has;$('app').hidden=!has;
+ const last=DB.files.length?DB.files[DB.files.length-1]:null;
+ $('st').textContent=has?DB.games.length+' partidos · '+DB.trains.length+' entrenos · 💾 guardado en este navegador'+(last&&last.d?' · última copia '+last.d.slice(0,10):''):'Sin datos cargados';
+ if(!has)return;
+ const S=DB.games.map(stat);
+ opts($('fT'),[...new Set(S.map(x=>x.team).filter(Boolean))].sort(),'Todos');
+ opts($('fO'),[...new Set(S.map(x=>x.tour).filter(Boolean))].sort(),'Todas');
+ render();
+}
+$('fi').onchange=e=>{load([...e.target.files]);e.target.value=''};
+['fT','fO','fA','fZ'].forEach(id=>$(id).onchange=render);
+$('fX').onclick=()=>{['fT','fO','fA','fZ'].forEach(id=>$(id).value='');render()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))};
+function buildReport(){
+ const G=games(),nT=G.reduce((a,x)=>a+x.n,0),S=G.reduce((a,x)=>a+x.s,0),Gd=G.reduce((a,x)=>a+x.s+x.f+x.h+x.gb,0),F=G.reduce((a,x)=>a+x.f,0),Hh=G.reduce((a,x)=>a+x.h+x.gb,0);
+ const pS=nT?S/nT*100:null,pG=nT?Gd/nT*100:null,tg=DB.target||70,cl=G.filter(x=>x.outs!=null),runs=cl.reduce((a,x)=>a+x.runs,0),outs=cl.reduce((a,x)=>a+x.outs,0),mv=Math.max(0,...G.map(x=>x.maxV));
+ const name=(DB.games.length&&DB.games[DB.games.length-1].pitcher)||'Ari',last=G.slice(-24);
+ const M=Array.from({length:12},()=>({a:0,t:0}));DB.games.map(stat).forEach(x=>{if(+x.date.slice(0,4)===ly)M[+x.date.slice(5,7)-1].a+=x.all});DB.trains.map(tst).forEach(x=>{if(+x.date.slice(0,4)===ly&&lt)M[+x.date.slice(5,7)-1].t+=x.n});
+ const RK={};G.forEach(x=>x.inn.forEach(i=>{if(i.cls!=='p'&&i.p>0){const r=RK[i.rank]||(RK[i.rank]={p:0,g:0,n:0});r.p+=i.p;r.g+=i.g;r.n++}}));const ks=Object.keys(RK).map(Number).sort((a,b)=>a-b).slice(0,10);
+ return`<h1>Informe de lanzamiento · ${esc(name)}</h1><p class="mut">${esc($('fT').value||'Todos los equipos')} · ${esc($('fO').value||'todas las competiciones')} · ${esc($('fA').value||'inicio')} → ${esc($('fZ').value||'hoy')} · ${G.length} partidos · generado el ${new Date().toLocaleDateString('es-ES')}</p>
+ <div class="blk"><div class="kp">${kp(G.length,'Partidos','')}${kp(nT,'Pitcheos','sin calentamiento')}${kp(pc(pG),'% todo bueno','objetivo '+tg+'%')}${kp(pc(pS),'% strike puro','')}${kp(cl.length?runs:'--','Carreras',outs>=3?f1(runs*7/(outs/3))+' por 7 entradas':'')}${kp(mv>0?f1(mv)+' mph':'--','Vel. máxima','')}</div>
+ <div class="ringrow">${donut([['Strikes',S,'#15803d'],['Fouls',F,'#0369a1'],['Hits',Hh,'#4338ca'],['Malas',Math.max(0,nT-Gd),'#ea8a2a']],pG,'Todo bueno',tg)}${donut([['Strike puro',S,'#15803d'],['Resto',nT-S,'#d9e1d5']],pS,'Strike puro')}</div></div>
+ <div class="blk"><h3>% todo bueno por partido</h3>${area(last.map(x=>({l:dm(x.date),v:x.pG,t:x.date})),{tg:tg})}${leg([['#0369a1','Cada partido'],['#ea8a2a','Media de los 3 últimos'],['#b91c1c','Objetivo']])}${hl()}</div>
+ <div class="blk"><h3>Pitcheos por partido (sin calentamiento)</h3>${bars(last.map(x=>({l:dm(x.date),v:x.n,t:x.date})),{avg:G.length?nT/G.length:null})}</div>
+ <div class="blk"><h3>Media de pitcheos y % bueno por entrada lanzada</h3>${combo(ks.map(k=>({l:k+'.ª',v:RK[k].p/RK[k].n,w:RK[k].g/RK[k].p*100,t:k+'.ª'})))}${leg([['#2f6f4e','Media de pitcheos'],['#0369a1','% de bolas buenas']])}</div>
+ <div class="blk"><h3>Carga mensual ${ly}</h3>${bars(M.map((m,i)=>({l:MES[i],v:m.a,v2:m.t,t:MES[i]})),{})}${leg([['#2f6f4e','Partidos (con calentamiento)'],['#38bdf8','Entrenos']])}</div>
+ <div class="blk"><h3>Partidos</h3>${tbl([['Fecha'],['Rival'],['Competición'],['Resultado'],['Pitcheos','r'],['% bueno','r'],['% strike','r'],['Carreras','r'],['Vel. máx','r']],G.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.rival)}</td><td>${esc(x.tour)}</td><td>${esc(x.score)}</td><td class="r">${x.n}</td><td class="r">${pc(x.pG)}</td><td class="r">${pc(x.pS)}</td><td class="r">${x.runs==null?'--':x.runs}</td><td class="r">${x.maxV>0?f1(x.maxV):'--'}</td></tr>`))}</div>`;
+}
+$('pr').onclick=()=>{$('rep').innerHTML=buildReport();window.print()};
+window.addEventListener('beforeprint',()=>{if(DB.games.length)$('rep').innerHTML=buildReport();window.__th=document.documentElement.dataset.th;document.documentElement.dataset.th='light'});
+window.addEventListener('afterprint',()=>{if(window.__th)document.documentElement.dataset.th=window.__th});
+let bgT=null;
+function showTab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));document.querySelectorAll('.pn').forEach(q=>q.classList.toggle('on',q.id===t))}
+function bigOff(){document.body.classList.remove('big');clearInterval(bgT);$('bg').textContent='📺 Pantalla grande'}
+$('bg').onclick=()=>{if(document.body.classList.toggle('big')){$('bg').textContent='↩ Salir de pantalla grande (Esc)';const ids=['res','ent','car','tar'];let k=0;showTab(ids[0]);bgT=setInterval(()=>{k=(k+1)%ids.length;showTab(ids[k])},12000)}else bigOff()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')bigOff()});
+$('clr').onclick=()=>{if(confirm('¿Borrar los datos guardados en este navegador? Las copias .json originales no se tocan.')){DB={games:[],trains:[],files:[]};save();init()}};
+const ze=$('empty');
+['dragenter','dragover'].forEach(t=>window.addEventListener(t,e=>{e.preventDefault();ze.classList.add('drag')}));
+['dragleave','drop'].forEach(t=>window.addEventListener(t,e=>{e.preventDefault();ze.classList.remove('drag')}));
+window.addEventListener('drop',e=>{const f=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(f.length)load(f)});
+const THK='ariPC.theme';
+function setTh(t){document.documentElement.dataset.th=t;$('th').textContent=t==='dark'?'☀️ Modo claro':'🌙 Modo oscuro';try{localStorage.setItem(THK,t)}catch(e){}}
+setTh((()=>{try{return localStorage.getItem(THK)}catch(e){return null}})()||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+$('th').onclick=()=>setTh(document.documentElement.dataset.th==='dark'?'light':'dark');
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+init();
+</script>
+<div id="rep"></div>
+</body>
+</html>
